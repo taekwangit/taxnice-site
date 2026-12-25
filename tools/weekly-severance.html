@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주휴수당·퇴직금 계산기 · 혜안세무회계사무소</title>
+<meta name="claude:search" content="사장님을 위한 주휴수당·퇴직금 계산기입니다. 시급과 1주 근무시간을 넣으면 주휴수당과 주휴 포함 월급이 나오고, 입사일·퇴사일·월급을 넣으면 예상 퇴직금이 나옵니다. 네이비 머리글에 흰 입력 카드와 결과 카드가 나란히 놓인 알바 주휴수당 계산기, 퇴직금 계산기와 비슷합니다.">
+<meta name="description" content="주휴수당·퇴직금 계산기. 시급과 근무시간으로 주휴수당을, 입사일·퇴사일·월급으로 퇴직금을 바로 계산해요. 혜안세무회계사무소.">
+<meta property="og:title" content="주휴수당·퇴직금 계산기 · 혜안세무회계사무소">
+<meta property="og:description" content="시급과 근무시간으로 주휴수당을, 입사일·퇴사일·월급으로 퇴직금을 바로 계산해요.">
+<link rel="icon" href="../img/hyean-icon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1626);--soft:light-dark(#f2f4f8,#18213a);--ink:light-dark(#1e2a44,#e9edf5);--sub:light-dark(#4a5368,#b6bfd2);
+--focus:light-dark(#2a5fb0,#a9cdff);--navy:#1e2a44;--acc:#7db4ff;--acct:light-dark(#2a5fb0,#a9cdff);--line:light-dark(#dfe3ea,#2a3550);--card:light-dark(#ffffff,#141c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+header,.hero,.top,.visit,.big,.bar-m{--focus:#a9cdff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.25;margin:0;letter-spacing:-0.01em;text-wrap:balance}
+p,small{text-wrap:pretty}
+.money input,.big .amt,.kpis b,table,.row b,.bar-m b,.step output{font-variant-numeric:tabular-nums}
+
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px}
+.brand img{width:46px;height:46px}
+nav{display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+nav a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:10px;font-size:15px;font-weight:700;color:#d5dae5;white-space:nowrap}
+nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav a.on{background:var(--acc);color:#1e2a44}
+
+.top{background:var(--navy);color:#fff;padding:20px 0 30px}
+.back{display:inline-flex;align-items:center;gap:6px;color:#d5dae5;text-decoration:none;font-size:15px;min-height:44px}
+.back:hover{color:#fff}
+.top h1{font-size:clamp(28px,4vw,40px);font-weight:800;margin-top:4px}
+.top p{margin:8px 0 0;color:#d5dae5}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding:24px 20px 48px}
+.card{background:var(--card);border-radius:20px;padding:24px;box-shadow:0 1px 0 var(--line)}
+.card h2{font-size:20px;font-weight:800;margin-bottom:16px}
+.f{display:grid;gap:6px;margin-bottom:18px}
+.f label,.f .lb{font-weight:700;font-size:15px}
+.f small{color:var(--sub);font-size:13.5px;line-height:1.5}
+.money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.money:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.money input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:10px 12px;min-height:48px;text-align:right;outline:none}
+.money span{padding:0 14px 0 2px;color:var(--sub);font-size:15px;white-space:nowrap}
+.read{font-size:13.5px;color:var(--acct);min-height:1.5em;text-align:right}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--soft);gap:2px;justify-self:start}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--sub);cursor:pointer}
+.seg input:checked+span{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg input:focus-visible+span{outline:3px solid var(--focus)}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer;font-family:inherit}
+.step button:focus-visible{outline:3px solid var(--focus)}
+.step output{min-width:3.2em;text-align:center;font-size:18px;font-weight:800}
+.two{display:grid;border-bottom:1px solid var(--line);margin-bottom:6px}
+.two .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:14px 0;margin:0;border-top:1px solid var(--line)}
+.two .f small{grid-column:1/-1}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--navy);flex:none}
+.chk b{display:block;font-size:15px}
+.chk small{color:var(--sub);font-size:13.5px}
+details{padding-top:8px}
+summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+summary:focus-visible{outline:3px solid var(--focus)}
+.reset{margin-top:8px;background:none;border:0;color:var(--sub);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:44px;padding:0}
+
+.big{background:var(--navy);color:#fff;border-radius:16px;padding:22px}
+.big .lb{color:#d5dae5;font-size:15px}
+.big .amt{font-size:clamp(32px,5vw,44px);font-weight:800;line-height:1.15;margin-top:4px;color:#fff}
+.big .amt.refund{color:#9fe0b8}
+.big .sub{color:#d5dae5;font-size:14.5px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.kpis div{background:var(--soft);border-radius:12px;padding:12px}
+.kpis span{display:block;font-size:13px;color:var(--sub)}
+.kpis b{display:block;font-size:18px;font-weight:800;margin-top:2px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+td{padding:9px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+tr.minus td:last-child{color:var(--acct)}
+tr.sum td{font-weight:800;border-bottom:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}
+.row .bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.row b{font-weight:700;white-space:nowrap}
+.row span{white-space:nowrap}
+.note{font-size:13.5px;color:var(--sub);margin:16px 0 0;line-height:1.6}
+.ask{margin-top:18px;padding:18px;border-radius:16px;background:var(--soft)}
+.ask p{margin:0 0 12px;font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15.5px}
+.btn.gold{background:var(--acc);color:#1e2a44}
+.btn.kakao{background:#fee500;color:#191919;border:0}
+.btn.kakao:hover{background:#f2da00}
+.btn.line{border:1.5px solid var(--ink);color:var(--ink)}
+.btn:focus-visible,nav a:focus-visible,.back:focus-visible,.brand:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar-m{display:none}
+footer{padding:24px 0 32px;font-size:14px;color:var(--sub)}
+
+@media(max-width:900px){
+.grid{grid-template-columns:minmax(0,1fr)}
+.bar-m{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--navy);color:#fff;padding:10px 20px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.bar-m span{font-size:14px;color:#d5dae5}
+.bar-m b{font-size:20px}
+.bar-m a{color:var(--acc);font-weight:700;font-size:14.5px;text-decoration:none;min-height:44px;display:flex;align-items:center}
+body{padding-bottom:72px}
+}
+@media(max-width:640px){
+header .wrap{padding-top:8px;padding-bottom:10px;gap:8px}
+nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav a{padding:0 4px;font-size:14px;min-height:38px}
+.grid{padding:16px 12px 40px;gap:14px}
+.card{padding:18px}
+.kpis{gap:8px}
+.kpis div{padding:10px}
+.kpis span{font-size:12px}
+.kpis b{font-size:15.5px}
+}
+
+select{width:100%;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px}
+select:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.segs{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+
+.chk+.chk{margin-top:10px}
+
+h3.t{font-size:16px;font-weight:800;margin:22px 0 0}
+.warn{margin-top:14px;padding:12px 14px;border-radius:12px;background:light-dark(#fff4e0,#3a2f18);color:light-dark(#7a4a00,#ffd591);font-size:14.5px}
+
+.date{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.date:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:400px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="brand" href="../index.html"><img src="../img/hyean-logo-white.svg" alt=""><span>혜안세무회계사무소</span></a>
+<nav aria-label="주요 메뉴"><a href="../index.html#tools" class="on" aria-current="true">업무 도구</a><a href="../index.html#quote">상담·견적</a><a href="../index.html#visit">오시는 길</a></nav>
+</div>
+</header>
+
+<div class="top">
+<div class="wrap">
+<a class="back" href="../index.html#tools">← 업무 도구 목록</a>
+<h1>주휴수당·퇴직금 계산기</h1>
+<p id="lead">알바·직원에게 줘야 할 주휴수당과 퇴직금을 바로 계산해요. 2026년 기준이에요.</p>
+</div>
+</div>
+
+<main class="wrap grid">
+<form class="card" id="calc" novalidate>
+<h2>무엇을 계산할까요</h2>
+<div class="f">
+<div class="seg" role="radiogroup" aria-label="계산할 항목">
+<label><input type="radio" name="md" id="md-w" value="w" checked><span>주휴수당</span></label>
+<label><input type="radio" name="md" id="md-s" value="s"><span>퇴직금</span></label>
+</div>
+</div>
+<div class="f">
+<span class="lb" id="yr-l">기준 연도</span>
+<div class="seg" role="radiogroup" aria-labelledby="yr-l">
+<label><input type="radio" name="yr" id="yr-26" value="2026" checked><span>2026년</span></label>
+<label><input type="radio" name="yr" id="yr-27" value="2027"><span>2027년</span></label>
+</div>
+<small id="yr-s"></small>
+</div>
+
+<div id="p-w">
+<div class="f">
+<label for="hw">시급</label>
+<div class="money"><input id="hw" inputmode="numeric" autocomplete="off" value="10,320"><span>원</span></div>
+<small id="hw-s">2026년 최저임금은 시급 10,320원이에요.</small>
+</div>
+<div class="f">
+<label for="hrs">1주 근무시간</label>
+<div class="money"><input id="hrs" inputmode="decimal" autocomplete="off" value="20"><span>시간</span></div>
+<small>근로계약서에 정한 1주 근무시간이에요(쉬는 시간 제외). 15시간 이상이고 정해진 날에 모두 나와야 주휴수당이 생겨요.</small>
+</div>
+</div>
+
+<div id="p-s" hidden>
+<div class="two">
+<div class="f">
+<label for="d1">입사일</label>
+<input class="date" type="date" id="d1" value="2023-01-01">
+</div>
+<div class="f">
+<label for="d2">마지막 근무일</label>
+<input class="date" type="date" id="d2" value="2026-12-31">
+</div>
+</div>
+<div class="read" id="d-r"></div>
+<div class="f">
+<label for="pay">월급 (세전)</label>
+<div class="money"><input id="pay" inputmode="numeric" autocomplete="off" value="300"><span>만 원</span></div>
+<small>퇴사 전 3개월 동안 받은 월급의 평균이에요. 수당도 포함해요.</small>
+</div>
+<div class="f">
+<label for="bonus">1년 상여금 (없으면 0)</label>
+<div class="money"><input id="bonus" inputmode="numeric" autocomplete="off" value="0"><span>만 원</span></div>
+<small>퇴사 전 1년 동안 받은 상여금과 연차수당이에요. 3개월 치만 계산에 들어가요.</small>
+</div>
+</div>
+<button type="button" class="reset" id="reset">처음 값으로 되돌리기</button>
+</form>
+
+<section class="card res" aria-labelledby="res-h">
+<h2 id="res-h">예상 결과</h2>
+<div class="big" aria-live="polite">
+<div class="lb" id="big-l"></div>
+<div class="amt" id="big">0원</div>
+<div class="sub" id="big-s"></div>
+</div>
+<div class="kpis">
+<div><span id="k1-l"></span><b id="k1">0원</b></div>
+<div><span id="k2-l"></span><b id="k2">0원</b></div>
+<div><span id="k3-l"></span><b id="k3">0원</b></div>
+</div>
+<div class="warn" id="warn" hidden></div>
+<table><tbody id="tb"></tbody></table>
+
+<p class="note" id="note"></p>
+<div class="ask">
+<p><b>급여·퇴직금 신고 처리가 궁금하다면</b> 김태관 세무사에게 바로 물어보세요.</p>
+<div class="cta">
+<a class="btn kakao" href="https://open.kakao.com/o/sykTDRmb" target="_blank" rel="noopener">카카오톡 세무사 상담</a>
+<a class="btn line" href="tel:025470524">전화 02-547-0524</a>
+</div>
+</div>
+</section>
+</main>
+
+<div class="bar-m" aria-hidden="true"><div><span id="m-l"></span><br><b id="m-amt">0원</b></div><a href="#res-h">자세히 보기 ↓</a></div>
+
+<footer>
+<div class="wrap">혜안세무회계사무소 · 김태관 세무사</div>
+</footer>
+
+<script>
+{
+  const head = document.querySelector('header');
+  const pad = () => document.documentElement.style.scrollPaddingTop = (head.offsetHeight + 12) + 'px';
+  new ResizeObserver(pad).observe(head); pad();
+}
+</script>
+<script>
+{
+  // 근거: 근로기준법 제55조·제18조(주휴일, 1주 15시간 미만 제외), 같은 법 제2조(평균임금: 퇴직 전 3개월 임금 총액 ÷ 그 기간의 총일수),
+  // 근로자퇴직급여 보장법 제4조·제8조(1년 이상 근무, 1년에 30일분 이상의 평균임금), 2026년 최저임금 시급 10,320원
+  let MINW = 10320; const WK = 365 / 7 / 12;                     // 한 달 평균 주 수(약 4.345)
+  const $ = id => document.getElementById(id);
+  const num = s => { const n = parseFloat(String(s).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  const kr = n => {
+    n = Math.round(n); if (n === 0) return '0원';
+    const eok = Math.floor(n / 1e8), m = Math.floor((n % 1e8) / 1e4), r = n % 1e4;
+    if (!eok && !m) return r.toLocaleString('ko-KR') + '원';
+    return ((eok ? eok.toLocaleString('ko-KR') + '억 ' : '') + (m ? m.toLocaleString('ko-KR') + '만' : '')).trim() + '원';
+  };
+  const hr = x => (Math.round(x * 100) / 100).toLocaleString('ko-KR') + '시간';
+  const day = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
+  const DAY = 864e5;
+  const rows = list => { const tb = $('tb'); tb.replaceChildren(); for (const [name, v, c] of list) { const tr = document.createElement('tr'); if (c) tr.className = c; const a = document.createElement('td'), d = document.createElement('td'); a.textContent = name; d.textContent = typeof v === 'string' ? v : won(v); tr.append(a, d); tb.append(tr); } };
+  const set = (id, t) => { $(id).textContent = t; };
+  const warn = t => { $('warn').hidden = !t; $('warn').textContent = t || ''; };
+
+  function weekly() {
+    const w = Math.round(num($('hw').value)), h = Math.min(num($('hrs').value), 168);
+    const ok = h >= 15, ph = ok ? Math.min(h, 40) / 40 * 8 : 0;     // 주휴시간: 40시간 이상이면 8시간, 그보다 적으면 비례
+    const base = w * h, hol = Math.round(w * ph), week = base + hol, month = week * WK;
+    set('big-l', '1주 주휴수당'); set('big', won(hol)); set('m-l', '1주 주휴수당');
+    set('big-s', !w || !h ? '시급과 근무시간을 넣으면 계산해 드려요.' : ok ? '주휴시간 ' + hr(ph) + ' × 시급 ' + won(w) : '1주 15시간 미만이라 주휴수당이 없어요.');
+    set('k1-l', '주휴 포함 주급'); set('k1', kr(week));
+    set('k2-l', '한 달 급여(평균)'); set('k2', kr(month));
+    set('k3-l', '실질 시급'); set('k3', h ? won(week / h) : '0원');
+    rows([['일한 시간 급여 (' + hr(h) + ')', base], ['주휴수당 (' + hr(ph) + ')', hol], ['1주 급여', week, 'sum'], ['한 달 급여 (1주 급여 × 4.345주)', month, 'sum'], ['그중 주휴수당', hol * WK]]);
+    warn(w > 0 && w < MINW ? ($('yr-27').checked ? '2027' : '2026') + '년 최저임금(시급 ' + MINW.toLocaleString('ko-KR') + '원)보다 적어요.' : h > 52 ? '1주 근무시간은 연장근로를 포함해 52시간까지예요.' : '');
+    set('note', '주휴시간은 1주 근무시간 ÷ 40 × 8시간(최대 8시간)으로 계산했어요. 그 주에 정해진 근무일을 모두 나온 경우에만 주휴수당이 생겨요. 연장·야간·휴일 가산수당과 세금·4대보험 공제는 반영하지 않았어요. 한 달 급여는 평균 주 수(4.345주)로 환산한 금액이에요. 참고용으로만 봐 주세요.');
+  }
+
+  function severance() {
+    const a = day($('d1').value), b = day($('d2').value), pay = Math.round(num($('pay').value) * 1e4), bonus = Math.round(num($('bonus').value) * 1e4);
+    const valid = isFinite(a) && isFinite(b) && b >= a;
+    const days = valid ? (b - a) / DAY + 1 : 0;
+    const e = new Date(b + DAY), s3 = valid ? Date.UTC(e.getUTCFullYear(), e.getUTCMonth() - 3, e.getUTCDate()) : 0;
+    const d3 = valid ? Math.round((b + DAY - s3) / DAY) : 0;          // 퇴직 전 3개월의 달력 일수 (89~92일)
+    const wage3 = pay * 3 + bonus * 3 / 12, avg = d3 ? wage3 / d3 : 0;
+    const one = d => { const t = new Date(a); return Date.UTC(t.getUTCFullYear() + 1, t.getUTCMonth(), t.getUTCDate()) <= b + DAY; };
+    const ok = valid && one(), sev = ok ? Math.floor(avg * 30 * days / 365) : 0;
+    const y = Math.floor(days / 365), rest = Math.round(days - y * 365);
+    set('d-r', valid ? '재직 ' + days.toLocaleString('ko-KR') + '일' + (y ? ' (약 ' + y + '년' + (rest ? ' ' + rest + '일' : '') + ')' : '') : '날짜를 확인해 주세요.');
+    set('big-l', '예상 퇴직금 (세전)'); set('big', won(sev)); set('m-l', '예상 퇴직금 (세전)');
+    set('big-s', !valid ? '입사일과 마지막 근무일을 확인해 주세요.' : !ok ? '1년 미만 근무라 퇴직금이 없어요.' : !pay ? '월급을 넣으면 계산해 드려요.' : '1일 평균임금 ' + won(avg) + ' × 30일 × ' + days.toLocaleString('ko-KR') + '일 ÷ 365');
+    set('k1-l', '재직일수'); set('k1', days.toLocaleString('ko-KR') + '일');
+    set('k2-l', '1일 평균임금'); set('k2', won(avg));
+    set('k3-l', '1년당 퇴직금'); set('k3', kr(avg * 30));
+    rows([['퇴사 전 3개월 월급', pay * 3], ['상여금·연차수당 3개월분', bonus * 3 / 12], ['3개월 임금 합계', wage3, 'sum'], ['3개월 일수', d3 + '일'], ['1일 평균임금', avg, 'sum'], ['재직일수', days.toLocaleString('ko-KR') + '일'], ['예상 퇴직금', sev, 'sum']]);
+    warn('');
+    set('note', '퇴직금 = 1일 평균임금 × 30일 × 재직일수 ÷ 365로 계산했어요. 1주 15시간 이상, 1년 이상 일한 직원이 대상이에요. 평균임금이 통상임금보다 적으면 통상임금으로 계산해야 하는데, 이 부분과 휴직 기간, 퇴직연금(DC형), 퇴직소득세는 반영하지 않았어요. 퇴직금은 퇴사 후 14일 안에 줘야 해요. 참고용으로만 봐 주세요.');
+  }
+
+  function calc() {
+    const y27 = $('yr-27').checked, yr = y27 ? '2027' : '2026', old = MINW;
+    MINW = y27 ? 10700 : 10320;
+    if (old !== MINW && Math.round(num($('hw').value)) === old) $('hw').value = MINW.toLocaleString('ko-KR');   // 최저임금 그대로 두었으면 연도에 맞춰 바꿈
+    $('lead').textContent = '알바·직원에게 줘야 할 주휴수당과 퇴직금을 바로 계산해요. ' + yr + '년 기준이에요.';
+    $('yr-s').textContent = y27 ? '2027년 최저임금 10,700원 기준이에요. 계산 방식은 2026년과 같아요.' : '2026년 최저임금 10,320원 기준이에요.';
+    $('hw-s').textContent = yr + '년 최저임금은 시급 ' + MINW.toLocaleString('ko-KR') + '원이에요.';
+    const w = $('md-w').checked;
+    $('p-w').hidden = !w; $('p-s').hidden = w;
+    (w ? weekly : severance)();
+    $('m-amt').textContent = $('big').textContent;
+  }
+
+  document.querySelectorAll('.money input[inputmode=numeric]').forEach(inp => inp.addEventListener('input', () => {
+    const pos = inp.value.length - inp.selectionStart;
+    const digits = inp.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 6);
+    inp.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+    const np = Math.max(0, inp.value.length - pos); inp.setSelectionRange(np, np);
+  }));
+  $('hrs').addEventListener('input', () => { $('hrs').value = $('hrs').value.replace(/[^0-9.]/g, '').slice(0, 5); });
+  const form = $('calc');
+  form.addEventListener('input', calc); form.addEventListener('change', calc);
+  form.addEventListener('submit', e => e.preventDefault());
+  $('reset').addEventListener('click', () => { $('hw').value = MINW.toLocaleString('ko-KR'); $('hrs').value = '20'; $('d1').value = '2023-01-01'; $('d2').value = '2026-12-31'; $('pay').value = '300'; $('bonus').value = '0'; calc(); });
+  if (new Date() >= new Date(2027, 0, 1)) $('yr-27').checked = true;   // 날짜에 따라 기본 연도 선택
+  calc();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

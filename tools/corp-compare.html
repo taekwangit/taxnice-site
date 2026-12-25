@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인 vs 법인 세금 비교 · 혜안세무회계사무소</title>
+<meta name="claude:search" content="개인사업자와 법인의 세금을 비교하는 계산기입니다. 1년 이익과 법인 대표 급여를 넣으면 개인사업자일 때의 종합소득세와 법인일 때의 법인세·대표 근로소득세를 나란히 보여 주고, 어느 쪽이 얼마나 유리한지와 이익 규모별 세금 그래프, 세금이 가장 적은 대표 급여를 알려 줍니다. 네이비 머리글에 흰 입력 카드와 결과 카드가 놓인 법인전환 세금 시뮬레이터와 비슷합니다.">
+<meta name="description" content="개인사업자 vs 법인 세금 비교 계산기. 같은 이익일 때 종합소득세와 법인세·대표 급여 세금을 나란히 비교해 법인 전환이 유리한지 바로 확인해요. 혜안세무회계사무소.">
+<meta property="og:title" content="개인 vs 법인 세금 비교 · 혜안세무회계사무소">
+<meta property="og:description" content="같은 이익일 때 개인사업자와 법인 중 어디가 세금이 적은지 바로 비교해요.">
+<link rel="icon" href="../img/hyean-icon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1626);--soft:light-dark(#f2f4f8,#18213a);--ink:light-dark(#1e2a44,#e9edf5);--sub:light-dark(#4a5368,#b6bfd2);
+--focus:light-dark(#2a5fb0,#a9cdff);--navy:#1e2a44;--acc:#7db4ff;--acct:light-dark(#2a5fb0,#a9cdff);--line:light-dark(#dfe3ea,#2a3550);--card:light-dark(#ffffff,#141c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+header,.hero,.top,.visit,.big,.bar-m{--focus:#a9cdff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.25;margin:0;letter-spacing:-0.01em;text-wrap:balance}
+p,small{text-wrap:pretty}
+.money input,.big .amt,.kpis b,table,.row b,.bar-m b,.step output{font-variant-numeric:tabular-nums}
+
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px}
+.brand img{width:46px;height:46px}
+nav{display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+nav a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:10px;font-size:15px;font-weight:700;color:#d5dae5;white-space:nowrap}
+nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav a.on{background:var(--acc);color:#1e2a44}
+
+.top{background:var(--navy);color:#fff;padding:20px 0 30px}
+.back{display:inline-flex;align-items:center;gap:6px;color:#d5dae5;text-decoration:none;font-size:15px;min-height:44px}
+.back:hover{color:#fff}
+.top h1{font-size:clamp(28px,4vw,40px);font-weight:800;margin-top:4px}
+.top p{margin:8px 0 0;color:#d5dae5}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding:24px 20px 48px}
+.card{background:var(--card);border-radius:20px;padding:24px;box-shadow:0 1px 0 var(--line)}
+.card h2{font-size:20px;font-weight:800;margin-bottom:16px}
+.f{display:grid;gap:6px;margin-bottom:18px}
+.f label,.f .lb{font-weight:700;font-size:15px}
+.f small{color:var(--sub);font-size:13.5px;line-height:1.5}
+.money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.money:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.money input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:10px 12px;min-height:48px;text-align:right;outline:none}
+.money span{padding:0 14px 0 2px;color:var(--sub);font-size:15px;white-space:nowrap}
+.read{font-size:13.5px;color:var(--acct);min-height:1.5em;text-align:right}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--soft);gap:2px;justify-self:start}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--sub);cursor:pointer}
+.seg input:checked+span{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg input:focus-visible+span{outline:3px solid var(--focus)}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer;font-family:inherit}
+.step button:focus-visible{outline:3px solid var(--focus)}
+.step output{min-width:3.2em;text-align:center;font-size:18px;font-weight:800}
+.two{display:grid;border-bottom:1px solid var(--line);margin-bottom:6px}
+.two .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:14px 0;margin:0;border-top:1px solid var(--line)}
+.two .f small{grid-column:1/-1}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--navy);flex:none}
+.chk b{display:block;font-size:15px}
+.chk small{color:var(--sub);font-size:13.5px}
+details{padding-top:8px}
+summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+summary:focus-visible{outline:3px solid var(--focus)}
+.reset{margin-top:8px;background:none;border:0;color:var(--sub);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:44px;padding:0}
+
+.big{background:var(--navy);color:#fff;border-radius:16px;padding:22px}
+.big .lb{color:#d5dae5;font-size:15px}
+.big .amt{font-size:clamp(32px,5vw,44px);font-weight:800;line-height:1.15;margin-top:4px;color:#fff}
+.big .amt.refund{color:#9fe0b8}
+.big .sub{color:#d5dae5;font-size:14.5px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.kpis div{background:var(--soft);border-radius:12px;padding:12px}
+.kpis span{display:block;font-size:13px;color:var(--sub)}
+.kpis b{display:block;font-size:18px;font-weight:800;margin-top:2px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+td{padding:9px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+tr.minus td:last-child{color:var(--acct)}
+tr.sum td{font-weight:800;border-bottom:2px solid var(--ink)}
+.brk{margin-top:18px}
+.brk h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.row{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}
+.row .bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.row b{font-weight:700;white-space:nowrap}
+.row span{white-space:nowrap}
+.note{font-size:13.5px;color:var(--sub);margin:16px 0 0;line-height:1.6}
+.ask{margin-top:18px;padding:18px;border-radius:16px;background:var(--soft)}
+.ask p{margin:0 0 12px;font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15.5px}
+.btn.gold{background:var(--acc);color:#1e2a44}
+.btn.kakao{background:#fee500;color:#191919;border:0}
+.btn.kakao:hover{background:#f2da00}
+.btn.line{border:1.5px solid var(--ink);color:var(--ink)}
+.btn:focus-visible,nav a:focus-visible,.back:focus-visible,.brand:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar-m{display:none}
+footer{padding:24px 0 32px;font-size:14px;color:var(--sub)}
+
+@media(max-width:900px){
+.grid{grid-template-columns:minmax(0,1fr)}
+.bar-m{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--navy);color:#fff;padding:10px 20px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.bar-m span{font-size:14px;color:#d5dae5}
+.bar-m b{font-size:20px}
+.bar-m a{color:var(--acc);font-weight:700;font-size:14.5px;text-decoration:none;min-height:44px;display:flex;align-items:center}
+body{padding-bottom:72px}
+}
+@media(max-width:640px){
+header .wrap{padding-top:8px;padding-bottom:10px;gap:8px}
+nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav a{padding:0 4px;font-size:14px;min-height:38px}
+.grid{padding:16px 12px 40px;gap:14px}
+.card{padding:18px}
+.kpis{gap:8px}
+.kpis div{padding:10px}
+.kpis span{font-size:12px}
+.kpis b{font-size:15.5px}
+}
+
+select{width:100%;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px}
+select:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.segs{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+
+.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.vs div{background:var(--soft);border-radius:12px;padding:14px;border:2px solid transparent}
+.vs div.win{border-color:var(--acc);background:light-dark(#eef5ff,#1c2a4a)}
+.vs span{display:block;font-size:13.5px;color:var(--sub)}
+.vs b{display:block;font-size:20px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.vs em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-top:6px;padding:1px 8px;border-radius:999px;background:var(--acc);color:#1e2a44}
+h3.t{font-size:16px;font-weight:800;margin:22px 0 0}
+.chart{margin-top:10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:12px "Noto Sans KR",system-ui,sans-serif;fill:var(--sub)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--sub);margin-top:6px}
+.lg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tip{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--soft);font-size:15px}
+.tip b{font-weight:800}
+.tip div+div{margin-top:8px}
+@media(max-width:640px){.vs{grid-template-columns:minmax(0,1fr)}.vs div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px}.vs em{grid-column:2;grid-row:1;margin:0}.vs b{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="brand" href="../index.html"><img src="../img/hyean-logo-white.svg" alt=""><span>혜안세무회계사무소</span></a>
+<nav aria-label="주요 메뉴"><a href="../index.html#tools" class="on" aria-current="true">업무 도구</a><a href="../index.html#quote">상담·견적</a><a href="../index.html#visit">오시는 길</a></nav>
+</div>
+</header>
+
+<div class="top">
+<div class="wrap">
+<a class="back" href="../index.html#tools">← 업무 도구 목록</a>
+<h1>개인 vs 법인 세금 비교</h1>
+<p id="lead">같은 이익일 때 개인사업자와 법인 중 어디가 세금이 적은지 비교해요. 2026년 기준이에요.</p>
+</div>
+</div>
+
+<main class="wrap grid">
+<form class="card" id="calc" novalidate>
+<h2>내 사업 정보</h2>
+<div class="f">
+<span class="lb" id="yr-l">기준 연도</span>
+<div class="seg" role="radiogroup" aria-labelledby="yr-l">
+<label><input type="radio" name="yr" id="yr-26" value="2026" checked><span>2026년</span></label>
+<label><input type="radio" name="yr" id="yr-27" value="2027"><span>2027년</span></label>
+</div>
+<small id="yr-s"></small>
+</div>
+
+<div class="f">
+<label for="profit">1년 이익</label>
+<div class="money"><input id="profit" inputmode="numeric" autocomplete="off" value="15,000"><span>만 원</span></div>
+<div class="read" id="profit-r"></div>
+<small>매출에서 경비를 뺀 금액이에요. 대표님 본인 급여는 빼지 않은 금액으로 넣어 주세요.</small>
+</div>
+
+<div class="f">
+<label for="sal">법인일 때 대표 연봉</label>
+<div class="money"><input id="sal" inputmode="numeric" autocomplete="off" value="6,000"><span>만 원</span></div>
+<div class="read" id="sal-r"></div>
+<small>법인은 대표가 급여를 받고, 그 급여는 법인의 경비가 돼요. 생활비로 가져갈 금액을 넣어 주세요.</small>
+</div>
+<div><button type="button" class="reset" id="reset">처음 값으로 되돌리기</button></div>
+</form>
+
+<section class="card res" aria-labelledby="res-h">
+<h2 id="res-h">예상 결과</h2>
+<div class="big" aria-live="polite">
+<div class="lb" id="big-l">법인이 1년에 덜 내는 세금</div>
+<div class="amt" id="big">0원</div>
+<div class="sub" id="big-s"></div>
+</div>
+<div class="vs">
+<div id="v-p"><span>개인사업자 세금</span><b id="p-t">0원</b></div>
+<div id="v-c"><span>법인 · 남은 돈을 법인에 둘 때</span><b id="c-t">0원</b></div>
+<div id="v-a"><span>법인 · 남은 돈을 전부 배당받을 때</span><b id="a-t">0원</b></div>
+</div>
+
+<h3 class="t">이익이 커질수록 세금은</h3>
+<div class="chart" id="chart" role="img" aria-label="이익 규모별 개인사업자와 법인 세금 그래프"></div>
+<div class="lg"><span><i style="background:var(--sub)"></i>개인사업자</span><span><i style="background:var(--acc)"></i>법인 · 법인에 둘 때</span><span><i style="background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px)"></i>법인 · 전부 배당받을 때</span></div>
+<div class="tip" id="tip"></div>
+
+<h3 class="t">개인사업자</h3>
+<table><tbody id="tb-p"></tbody></table>
+<h3 class="t">법인</h3>
+<table><tbody id="tb-c"></tbody></table>
+
+<p class="note">세금만 비교한 간단 계산이에요. 4대보험료, 부양가족·각종 공제와 감면, 법인 설립·유지 비용(기장료 등), 성실신고확인 비용은 넣지 않았어요. 법인에 남긴 돈은 대표 개인 돈이 아니라서 꺼낼 때 세금이 더 붙어요. 배당은 다른 금융소득이 없다고 보고 계산했고, 퇴직금으로 가져가는 방법은 넣지 않았어요. 실제 전환은 업종과 상황에 따라 달라지니 참고용으로만 봐 주세요.</p>
+<div class="ask">
+<p><b>법인 전환이 맞는지 궁금하다면</b> 김태관 세무사에게 바로 물어보세요.</p>
+<div class="cta">
+<a class="btn kakao" href="https://open.kakao.com/o/sykTDRmb" target="_blank" rel="noopener">카카오톡 세무사 상담</a>
+<a class="btn line" href="tel:025470524">전화 02-547-0524</a>
+</div>
+</div>
+</section>
+</main>
+
+<div class="bar-m" aria-hidden="true"><div><span id="m-l">법인이 덜 내는 세금</span><br><b id="m-amt">0원</b></div><a href="#res-h">자세히 보기 ↓</a></div>
+
+<footer>
+<div class="wrap">혜안세무회계사무소 · 김태관 세무사</div>
+</footer>
+
+<script>
+{
+  const head = document.querySelector('header');
+  const pad = () => document.documentElement.style.scrollPaddingTop = (head.offsetHeight + 12) + 'px';
+  new ResizeObserver(pad).observe(head); pad();
+}
+</script>
+<script>
+{
+  // 근거: 소득세법 제55조(세율), 제47조(근로소득공제), 제50조(기본공제), 제59조(근로소득세액공제), 제59조의4 제9항(표준세액공제 사업자 7만·근로자 13만),
+  // 소득세법 제14조·제17조·제56조·제62조(배당 2,000만 원 초과분 종합과세, 가산율 10%, 배당세액공제, 비교과세), 법인세법 제55조(2026.1.1 이후 개시 사업연도: 2억 이하 10%, 200억 이하 20%, 3,000억 이하 22%, 초과 25%), 지방소득세 10%
+  const IT = [[14e6, .06], [50e6, .15], [88e6, .24], [150e6, .35], [300e6, .38], [500e6, .40], [1e9, .42], [Infinity, .45]];
+  const CT = [[2e8, .10], [200e8, .20], [3000e8, .22], [Infinity, .25]];
+  const $ = id => document.getElementById(id);
+  const num = s => { const n = parseFloat(String(s).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
+  const man = id => Math.round(num($(id).value) * 1e4);
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  const kr = n => {
+    n = Math.round(n); if (n === 0) return '0원';
+    const eok = Math.floor(n / 1e8), m = Math.floor((n % 1e8) / 1e4), r = n % 1e4;
+    if (!eok && !m) return r.toLocaleString('ko-KR') + '원';
+    return ((eok ? eok.toLocaleString('ko-KR') + '억 ' : '') + (m ? m.toLocaleString('ko-KR') + '만' : '')).trim() + '원';
+  };
+  const prog = (base, br) => { let t = 0, prev = 0; for (const [cap, r] of br) { if (base <= prev) break; t += (Math.min(base, cap) - prev) * r; prev = cap; } return Math.floor(t); };
+
+  // 개인사업자: 사업소득 = 이익, 본인 기본공제 150만, 표준세액공제 7만
+  function personal(p) {
+    const base = Math.max(0, p - 15e5), calc = prog(base, IT), tax = Math.max(0, calc - 7e4), local = Math.floor(tax * .1);
+    return { base, calc, tax, local, total: tax + local };
+  }
+  // 대표 근로소득세
+  function wage(s) {
+    const ded = Math.min(20e6, s <= 5e6 ? s * .7 : s <= 15e6 ? 35e5 + (s - 5e6) * .4 : s <= 45e6 ? 75e5 + (s - 15e6) * .15 : s <= 1e8 ? 12e6 + (s - 45e6) * .05 : 1475e4 + (s - 1e8) * .02);
+    const inc = Math.max(0, s - ded), base = Math.max(0, inc - 15e5), calc = prog(base, IT);
+    let cr = calc <= 13e5 ? calc * .55 : 715e3 + (calc - 13e5) * .3;
+    const lim = s <= 33e6 ? 74e4 : s <= 7e7 ? Math.max(66e4, 74e4 - (s - 33e6) * .008) : s <= 12e7 ? Math.max(5e5, 66e4 - (s - 7e7) * .5) : Math.max(2e5, 5e5 - (s - 12e7) * .5);
+    cr = Math.floor(Math.min(cr, lim));
+    const tax = Math.max(0, calc - cr - 13e4), local = Math.floor(tax * .1);
+    return { ded, inc, base, calc, cr, tax, local, total: tax + local };
+  }
+  function corp(p, s) {
+    s = Math.min(s, p);
+    const cbase = Math.max(0, p - s), ctax = prog(cbase, CT), clocal = Math.floor(ctax * .1), w = wage(s);
+    const keep = cbase - ctax - clocal;
+    // 남은 돈을 전부 배당: 2,000만 원 이하는 14% 분리과세, 초과분은 가산(10%) 후 종합과세하되 비교과세(분리과세 세액보다 적을 수 없음)
+    let dtax;
+    if (keep <= 2e7) dtax = keep * .14;
+    else { const g = (keep - 2e7) * ($('yr-27').checked ? .11 : .10), a =   /* 배당 가산율: 2026년 10%, 2027년 시행분 11% (소득세법 제17조 제3항) */ prog(w.base + keep - 2e7 + g, IT) + 2e7 * .14 - g, b = prog(w.base, IT) + keep * .14; dtax = Math.max(a, b) - prog(w.base, IT); }
+    dtax = Math.floor(dtax); const div = dtax + Math.floor(dtax * .1);
+    return { s, cbase, ctax, clocal, w, total: ctax + clocal + w.total, keep, div, all: ctax + clocal + w.total + div };
+  }
+
+  function rows(tb, list) {
+    tb.replaceChildren();
+    for (const [name, v, c] of list) {
+      const tr = document.createElement('tr'); if (c) tr.className = c; else if (v < 0) tr.className = 'minus';
+      const a = document.createElement('td'), b = document.createElement('td');
+      a.textContent = name; b.textContent = (v < 0 ? '− ' : '') + won(Math.abs(v)); tr.append(a, b); tb.append(tr);
+    }
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
+  function chart(p, s, P, C, A) {
+    const W = 520, H = 230, L = 46, R = 12, T = 12, B = 26;
+    const xmax = Math.max(3e8, Math.ceil(p * 1.6 / 1e8) * 1e8), N = 60;
+    const ps = [], cs = [], as = [];
+    for (let i = 0; i <= N; i++) { const x = xmax * i / N; ps.push([x, personal(x).total]); const c = corp(x, s); cs.push([x, c.total]); as.push([x, c.all]); }
+    const raw = Math.max(1e6, ps[N][1], as[N][1]) / 4, mag = 10 ** Math.floor(Math.log10(raw)), ymax = 4 * mag * [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find(k => k * mag >= raw);
+    const X = x => L + (W - L - R) * x / xmax, Y = y => T + (H - T - B) * (1 - y / ymax);
+    const path = a => a.map(([x, y], i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join('');
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}` });
+    for (let i = 0; i <= 4; i++) {
+      const y = ymax * i / 4;
+      svg.append(el('line', { x1: L, x2: W - R, y1: Y(y), y2: Y(y), stroke: 'var(--line)', 'stroke-width': 1 }));
+      svg.append(el('text', { x: L - 6, y: Y(y) + 4, 'text-anchor': 'end' }, i ? (y >= 1e8 ? +(y / 1e8).toFixed(2) + '억' : Math.round(y / 1e4).toLocaleString('ko-KR') + '만') : '0'));
+    }
+    for (let i = 0; i <= 3; i++) { const x = xmax * i / 3; svg.append(el('text', { x: X(x), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === 3 ? 'end' : 'middle' }, i ? '이익 ' + (x / 1e8).toFixed(x % 1e8 ? 1 : 0) + '억' : '0')); }
+    svg.append(el('path', { d: path(ps), fill: 'none', stroke: 'var(--sub)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+    svg.append(el('path', { d: path(as), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2.5, 'stroke-dasharray': '6 4', 'stroke-linejoin': 'round' }));
+    svg.append(el('path', { d: path(cs), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+    svg.append(el('line', { x1: X(p), x2: X(p), y1: T, y2: H - B, stroke: 'var(--ink)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }));
+    svg.append(el('circle', { cx: X(p), cy: Y(P), r: 5, fill: 'var(--sub)', stroke: 'var(--card)', 'stroke-width': 2 }));
+    svg.append(el('circle', { cx: X(p), cy: Y(A), r: 4.5, fill: 'var(--card)', stroke: 'var(--acc)', 'stroke-width': 2.5 }));
+    svg.append(el('circle', { cx: X(p), cy: Y(C), r: 5.5, fill: 'var(--acc)', stroke: 'var(--card)', 'stroke-width': 2 }));
+    $('chart').replaceChildren(svg);
+  }
+
+  function calc() {
+    const y27 = $('yr-27').checked;
+    $('lead').textContent = y27 ? '같은 이익일 때 개인사업자와 법인 중 어디가 세금이 적은지 비교해요. 2027년 기준이에요.' : '같은 이익일 때 개인사업자와 법인 중 어디가 세금이 적은지 비교해요. 2026년 기준이에요.';
+    $('yr-s').textContent = y27 ? '2027년에 번 이익이에요. 세율은 2026년과 같고, 배당 가산율만 11%로 달라요.' : '2026년에 번 이익이에요.';
+    const p = man('profit'), sIn = man('sal');
+    $('profit-r').textContent = p ? kr(p) : '';
+    $('sal-r').textContent = !p ? '' : sIn > p ? '이익보다 클 수 없어서 ' + kr(p) + '으로 계산했어요.' : sIn ? '월 ' + kr(sIn / 12) : '';
+    const P = personal(p), C = corp(p, sIn), diff = P.total - C.total, cw = diff > 0;
+    $('big-l').textContent = diff === 0 ? '세금 차이' : cw ? '법인이 1년에 덜 내는 세금' : '개인사업자가 1년에 덜 내는 세금';
+    $('big').textContent = won(Math.abs(diff));
+    $('big-s').textContent = p ? (C.keep ? '법인에 남는 돈 ' + kr(C.keep) + '을 꺼내지 않고 법인에 둘 때 기준이에요.' : '이익을 전부 대표 연봉으로 가져갈 때 기준이에요.') : '이익을 넣으면 비교해 드려요.';
+    $('m-l').textContent = cw || !diff ? '법인이 덜 내는 세금' : '개인이 덜 내는 세금'; $('m-amt').textContent = $('big').textContent;
+    $('p-t').textContent = won(P.total); $('c-t').textContent = won(C.total); $('a-t').textContent = won(C.all);
+    const lo = Math.min(P.total, C.total, C.all);
+    for (const [id, w] of [['v-p', p > 0 && P.total === lo], ['v-c', p > 0 && C.total === lo && P.total !== lo], ['v-a', false]]) {
+      $(id).classList.toggle('win', w); const old = $(id).querySelector('em'); if (old) old.remove();
+      if (w) { const em = document.createElement('em'); em.textContent = '세금 가장 적음'; $(id).append(em); }
+    }
+    rows($('tb-p'), [['이익 (사업소득)', p], ['기본공제 (본인)', -Math.min(15e5, p)], ['과세표준', P.base, 'sum'], ['산출세액', P.calc], ['표준세액공제', -Math.min(7e4, P.calc)], ['종합소득세', P.tax], ['지방소득세 (10%)', P.local], ['세금 합계', P.total, 'sum'], ['세금 내고 남는 돈', p - P.total]]);
+    rows($('tb-c'), [['이익', p], ['대표 연봉 (법인 경비)', -C.s], ['법인 과세표준', C.cbase, 'sum'], ['법인세', C.ctax], ['법인 지방소득세 (10%)', C.clocal], ['대표 근로소득세', C.w.tax], ['대표 지방소득세 (10%)', C.w.local], ['세금 합계', C.total, 'sum'], ['대표가 받는 돈 (연봉 − 세금)', C.s - C.w.total], ['법인에 남는 돈', C.keep], ['남은 돈을 전부 배당받을 때 배당소득세', C.div], ['전부 배당받을 때 세금 합계', C.all, 'sum']]);
+    chart(p, C.s, P.total, C.total, C.all);
+    const d2 = P.total - C.all;
+    const tip = $('tip'); tip.replaceChildren();
+    const add = (b, t) => { const d = document.createElement('div'); const e = document.createElement('b'); e.textContent = b; d.append(e, t); tip.append(d); };
+    if (!p) add('이익을 넣으면 ', '어느 쪽이 유리한지 정리해 드려요.');
+    else if (!C.keep) add('이익을 전부 연봉으로 가져가서 법인에 남는 돈이 없어요. ', (cw ? '법인이 ' + kr(diff) + ' 적어요.' : '개인사업자가 ' + kr(-diff) + ' 적어요.') + ' 근로소득공제가 적용돼서 생기는 차이예요.');
+    else {
+      add('법인에 남는 돈 ' + kr(C.keep) + '. ', '이 돈을 법인에 두고 사업에 다시 쓰면 지금 내는 세금은 ' + (cw ? '법인이 ' + kr(diff) + ' 적어요.' : '개인사업자가 ' + kr(-diff) + ' 적어요.'));
+      add('전부 배당으로 가져가면 ', '배당소득세 ' + kr(C.div) + '이 더 붙어서 ' + (d2 > 0 ? '법인이 ' + kr(d2) + ' 적어요.' : d2 < 0 ? '개인사업자가 ' + kr(-d2) + ' 적어요.' : '두 경우가 같아요.'));
+    }
+  }
+
+  document.querySelectorAll('.money input[inputmode=numeric]').forEach(inp => inp.addEventListener('input', () => {
+    const pos = inp.value.length - inp.selectionStart;
+    const digits = inp.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 7);
+    inp.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+    const np = Math.max(0, inp.value.length - pos); inp.setSelectionRange(np, np);
+  }));
+  const form = $('calc');
+  form.addEventListener('input', calc); form.addEventListener('change', calc);
+  form.addEventListener('submit', e => e.preventDefault());
+  $('reset').addEventListener('click', () => { $('profit').value = '15,000'; $('sal').value = '6,000'; calc(); });
+  if (new Date() >= new Date(2027, 5, 1)) $('yr-27').checked = true;   // 날짜에 따라 기본 연도 선택
+  calc();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
