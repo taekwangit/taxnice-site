@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 for(const f of fs.readdirSync(root)){const errs=[];let ov=[];
  for(const w of [320,390,1440])for(const scheme of ['light','dark']){const p=await b.newPage({viewport:{width:w,height:800},colorScheme:scheme});p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+root+f);
   await p.check('#yr-27',{force:true});const o=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(o>0)ov.push(w+':'+o);
-  if(w===390&&scheme==='light'&&f==='labor-cost.html')await p.screenshot({path:'yr-mob.png'});await p.close();}
+  if(w===390&&scheme==='light'&&f==='labor-cost.html')await p.screenshot({path:TMP+'/yr-mob.png'});await p.close();}
  const p=await b.newPage({viewport:{width:1280,height:900}});p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+root+f);
  const snap=async()=>[await p.isChecked('#yr-27'),await p.textContent('#big'),await p.textContent('#lead'),await p.textContent('#yr-s')].join(' | ');
  console.log('==',f,'overflow',ov,'errors',errs);console.log('  26:',await snap());

@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 for(const f of ['income-tax','vat','corp-tax','labor-cost']){const errs=[];let ov=[];
  for(const scheme of ['light','dark'])for(const w of [320,390,1440]){const p=await b.newPage({viewport:{width:w,height:800},colorScheme:scheme});p.on('pageerror',e=>errs.push(e.message));await p.goto(root+f+'.html');
   const o=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(o>0)ov.push(w+':'+o);
-  if(w!==1440||scheme==='dark'){if(w===390||w===320&&scheme==='light')await (await p.$('.res')).screenshot({path:'g-'+f+'-'+w+scheme+'.png'});}
+  if(w!==1440||scheme==='dark'){if(w===390||w===320&&scheme==='light')await (await p.$('.res')).screenshot({path:TMP+'/g-'+f+'-'+w+scheme+'.png'});}
   await p.close();}
  const p=await b.newPage();await p.goto(root+f+'.html');
  console.log('==',f,'overflow',ov,'errors',errs,'|',(await p.innerText('#sb')).replace(/\n+/g,' / '));
